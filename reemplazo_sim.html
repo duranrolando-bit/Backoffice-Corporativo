@@ -2,87 +2,139 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reemplazos de SIM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#17212d">
+<title>Reemplazo de SIM | Backoffice Corporativo</title>
 <link rel="stylesheet" href="sidebar.css">
 <script src="sidebar.js" defer></script>
 <style>
-body{font-family:Arial,sans-serif;margin:20px;background:#f5f5f5;color:#333}
-h2{color:#333}
-textarea{width:100%;padding:10px;box-sizing:border-box;font:inherit;border:1px solid #bbb;border-radius:6px}
-.tabla-scroll{max-width:100%;overflow-x:auto;margin-top:20px}
-table{width:100%;min-width:540px;border-collapse:collapse;background:#fff}
-th,td{border:1px solid #ccc;padding:8px;text-align:left;overflow-wrap:anywhere}
-th{background:#0078d7;color:#fff}
-td input{width:100%;min-width:145px;padding:6px;box-sizing:border-box}
-button{padding:10px 15px;margin-top:10px;margin-right:5px;background:#0078d7;color:#fff;border:0;border-radius:5px;cursor:pointer}
-button:hover{background:#005ea6}
-button:focus-visible,textarea:focus-visible,td input:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
-#comentarios{margin-top:12px;min-height:250px}
-.aviso{color:#9a3412;font-size:14px}
-@media(max-width:600px){h2{font-size:19px}}
+*{box-sizing:border-box}
+:root{--sim-ink:#202936;--sim-muted:#667085;--sim-border:#e3e7ee;--sim-panel:#fff;--sim-accent:#d71920;--sim-bg:#f6f8fb}
+body{font-family:Arial,sans-serif;background:var(--sim-bg);color:var(--sim-ink)}
+.sim-main{max-width:1120px;margin:0 auto}
+.sim-header{margin:2px 0 23px}
+.eyebrow{margin:0 0 8px;color:var(--sim-accent);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(27px,4vw,38px);line-height:1.2;letter-spacing:-.035em;color:var(--sim-ink)}
+.lead{margin:9px 0 0;color:var(--sim-muted);line-height:1.6;font-size:14px}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:18px}
+.sim-card{padding:22px;border:1px solid var(--sim-border);border-radius:17px;background:var(--sim-panel);box-shadow:0 6px 20px #17212d0b;margin-bottom:18px}
+.sim-card h2{margin:0 0 8px;font-size:19px;color:var(--sim-ink)}
+.sim-card p{margin:0 0 15px;color:var(--sim-muted);font-size:13px;line-height:1.55}
+.code-badge{display:inline-block;font-family:Consolas,monospace;font-size:24px;font-weight:800;letter-spacing:.02em;color:var(--sim-ink);margin-bottom:15px}
+.sim-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:43px;border:0;border-radius:10px;padding:11px 16px;background:#d71920;color:#fff;font:700 14px Arial,sans-serif;cursor:pointer;transition:filter .15s,transform .15s}
+.sim-button:hover{filter:brightness(.95);transform:translateY(-1px)}
+.sim-button.secondary{background:#23354d}.sim-button.outline{background:#eef1f5;color:#202936;border:1px solid #dbe0e6}
+.sim-button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+label{display:block;font-weight:700;font-size:13px;margin:0 0 9px;color:var(--sim-ink)}
+textarea{display:block;width:100%;min-height:150px;padding:14px;border:1px solid var(--sim-border);border-radius:12px;background:#fff;color:#202936;font:14px/1.55 Consolas,monospace;resize:vertical}
+textarea::placeholder{color:#8792a1}
+.sim-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.helper{margin:9px 0 0!important;font-size:12px!important}
+.table-wrap{overflow-x:auto;border:1px solid var(--sim-border);border-radius:12px;margin:15px 0 6px}
+table{width:100%;min-width:570px;border-collapse:collapse;text-align:left;background:#fff}
+th{background:#24364e;color:#fff;font-size:12px;font-weight:700;padding:13px 12px}
+td{border-top:1px solid #e5e7eb;padding:10px 12px;font-size:14px;color:#202936;overflow-wrap:anywhere}
+tbody tr:nth-child(even){background:#f8fafc}
+td input{width:100%;min-width:150px;padding:10px 11px;border:1px solid #d0d7e2;border-radius:9px;font:inherit;color:#202936;background:#fff}
+.status{font-size:13px;line-height:1.5;color:#047857;margin:12px 0 0;min-height:20px}
+.status.warning{color:#b45309}.status.error{color:#b42318}
+.resultado{min-height:190px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:7px 0 15px}
+.step{border:1px solid var(--sim-border);padding:12px;border-radius:11px;background:#f9fafc;font-size:12px;line-height:1.45;color:#475467}
+.step strong{display:block;color:var(--sim-accent);margin-bottom:3px}
+/* Integración con modo oscuro del menú */
+body.bo-dark-theme{--sim-ink:#eff3f9;--sim-muted:#b8c4d2;--sim-border:#3d4858;--sim-panel:#1f2937;--sim-bg:#111827}
+body.bo-dark-theme .step{background:#263243;color:#dce3ed}
+body.bo-dark-theme .step strong{color:#ff9297}
+body.bo-dark-theme .code-badge{color:#f4f6fa}
+body.bo-dark-theme .sim-button.outline{background:#354254;color:#fff;border-color:#536175}
+body.bo-dark-theme table{background:#1f2937}
+body.bo-dark-theme tbody tr:nth-child(even){background:#273346}
+body.bo-dark-theme td{color:#e8edf5;border-color:#3d4858}
+body.bo-dark-theme .status{color:#6ee7b7}
+body.bo-dark-theme .status.warning{color:#fcd34d}
+body.bo-dark-theme .status.error{color:#fca5a5}
+@media(max-width:780px){.sim-grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+@media(max-width:560px){.sim-card{padding:17px}.sim-actions{flex-direction:column}.sim-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.sim-button{transition:none}}
 </style>
 </head>
 <body>
-<main>
-<h2>Datos de Teléfono y Nuevo SIM</h2>
-<h2>PVEXT.040</h2>
-<label for="datos">Pega un teléfono y un nuevo SIM por línea:</label>
-<textarea id="datos" rows="8" placeholder="50376034123 895030122508071368&#10;50360629847 895030122508071369"></textarea>
-<br><button type="button" id="generarTablaBtn">Generar Tabla</button>
-<p id="aviso" class="aviso" role="status" aria-live="polite"></p>
-<div id="contenedorTabla"></div>
-<label for="comentarios">Comentarios generados:</label>
-<textarea id="comentarios" readonly placeholder="Aquí aparecerán los comentarios generados"></textarea>
+<main class="sim-main">
+<header class="sim-header"><p class="eyebrow">Gestión de líneas</p><h1>📱 Reemplazo de SIM</h1><p class="lead">Copia los códigos operativos, organiza los números de teléfono y genera los comentarios de cada reemplazo.</p></header>
+<section class="sim-grid" aria-label="Códigos rápidos">
+  <article class="sim-card"><h2>🔓 Dealer para liberación de SIM</h2><p>Código de referencia para el proceso de liberación.</p><div class="code-badge">-2733</div><br><button class="sim-button" type="button" data-copy="-2733" aria-label="Copiar código dealer menos 2733">📋 Copiar -2733</button></article>
+  <article class="sim-card"><h2>🔄 Código para reemplazo de SIM</h2><p>Código de referencia del procedimiento de reemplazo.</p><div class="code-badge">PVEXT.040</div><br><button class="sim-button" type="button" data-copy="PVEXT.040">📋 Copiar PVEXT.040</button></article>
+</section>
+<section class="sim-card" aria-labelledby="datosTitle">
+  <h2 id="datosTitle">Datos de teléfono y nuevo SIM</h2>
+  <p>Pega los registros con este formato: <strong>teléfono nuevoSIM</strong>, uno por línea. Se aceptan solamente dígitos.</p>
+  <div class="steps" aria-label="Instrucciones rápidas"><div class="step"><strong>1. Pegar datos</strong>Un número y un SIM nuevo por línea.</div><div class="step"><strong>2. Completar tabla</strong>Escribe el SIM anterior en cada fila.</div><div class="step"><strong>3. Generar</strong>Copia los comentarios finales.</div></div>
+  <label for="datos">Listado de teléfonos y SIM nuevos</label>
+  <textarea id="datos" spellcheck="false" placeholder="50376034123 895030122508071368&#10;50360629847 895030122508071369"></textarea>
+  <div class="sim-actions"><button class="sim-button" type="button" id="generarTablaBtn">📊 Generar tabla</button><button class="sim-button outline" type="button" id="limpiarBtn">🗑 Limpiar</button></div>
+  <p class="status" id="estado" role="status" aria-live="polite"></p>
+  <div id="contenedorTabla"></div>
+</section>
+<section class="sim-card" aria-labelledby="comentariosTitle">
+  <h2 id="comentariosTitle">Comentarios generados</h2>
+  <p>Se incluirán los registros que tengan un SIM anterior válido.</p>
+  <label for="comentarios">Resultado</label><textarea class="resultado" id="comentarios" readonly placeholder="Aquí aparecerán los comentarios generados..."></textarea>
+  <div class="sim-actions"><button class="sim-button secondary" type="button" id="copiarComentariosBtn">📋 Copiar comentarios</button></div>
+</section>
 </main>
 <script>
-'use strict';
-const datos=document.getElementById('datos');
-const contenedor=document.getElementById('contenedorTabla');
-const comentarios=document.getElementById('comentarios');
-const aviso=document.getElementById('aviso');
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const datos=$('datos'),contenedor=$('contenedorTabla'),resultado=$('comentarios'),estado=$('estado');
+function marcar(texto,tipo=''){estado.textContent=texto;estado.className=`status ${tipo}`.trim()}
+async function copiar(texto){
+  if(!texto){marcar('No hay contenido para copiar.','warning');return}
+  try{
+    if(navigator.clipboard?.writeText && window.isSecureContext){await navigator.clipboard.writeText(texto)}
+    else{const auxiliar=document.createElement('textarea');auxiliar.value=texto;auxiliar.setAttribute('readonly','');auxiliar.style.position='fixed';auxiliar.style.opacity='0';document.body.append(auxiliar);auxiliar.select();const ok=document.execCommand('copy');auxiliar.remove();if(!ok)throw new Error('Copiado no disponible')}
+    marcar(`Copiado al portapapeles: ${texto.length>35?'comentarios':texto}`);
+  }catch{marcar('No se pudo copiar. Revisa los permisos del navegador.','error')}
+}
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',()=>copiar(btn.dataset.copy)));
 function generarTabla(){
-  const texto=datos.value.trim();
-  contenedor.replaceChildren();comentarios.value='';aviso.textContent='';
-  if(!texto){alert('Ingrese información en el área de texto.');datos.focus();return}
-  const tabla=document.createElement('table');
-  const encabezado=document.createElement('thead');
-  const filaEncabezado=document.createElement('tr');
-  ['Teléfono','Nuevo SIM','SIM Anterior'].forEach(titulo=>{const th=document.createElement('th');th.textContent=titulo;filaEncabezado.append(th)});
-  encabezado.append(filaEncabezado);
-  const cuerpo=document.createElement('tbody');
-  let validas=0,ignoradas=0;
-  texto.split(/\r?\n/).forEach(linea=>{
+  contenedor.replaceChildren();resultado.value='';marcar('');
+  if(!datos.value.trim()){marcar('Ingresa los datos de teléfono y SIM.','warning');datos.focus();return}
+  const cuerpo=document.createElement('tbody');let validas=0,omitidas=0;
+  datos.value.split(/\r?\n/).forEach(linea=>{
     if(!linea.trim())return;
     const partes=linea.trim().split(/\s+/);
-    // Acepta identificadores numéricos para evitar que se inserte texto o HTML en la tabla.
-    if(partes.length!==2||!/^\d+$/.test(partes[0])||!/^\d+$/.test(partes[1])){ignoradas++;return}
+    if(partes.length!==2||!/^\d+$/.test(partes[0])||!/^\d+$/.test(partes[1])){omitidas++;return}
     const fila=document.createElement('tr');
-    for(const valor of partes){const td=document.createElement('td');td.textContent=valor;fila.append(td)}
-    const celdaAnterior=document.createElement('td');const input=document.createElement('input');input.type='text';input.className='simAnterior';input.inputMode='numeric';input.pattern='[0-9]*';input.setAttribute('aria-label',`SIM anterior del teléfono ${partes[0]}`);celdaAnterior.append(input);fila.append(celdaAnterior);cuerpo.append(fila);validas++;
+    partes.forEach(valor=>{const td=document.createElement('td');td.textContent=valor;fila.append(td)});
+    const td=document.createElement('td');const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.className='simAnterior';input.setAttribute('aria-label',`SIM anterior del teléfono ${partes[0]}`);input.placeholder='SIM anterior';td.append(input);fila.append(td);cuerpo.append(fila);validas++;
   });
-  if(!validas){aviso.textContent='No hay líneas válidas. Usa: teléfono nuevoSIM, separados por un espacio.';return}
-  tabla.append(encabezado,cuerpo);
-  const scroll=document.createElement('div');scroll.className='tabla-scroll';scroll.append(tabla);
-  const boton=document.createElement('button');boton.type='button';boton.textContent='Generar Comentarios';boton.addEventListener('click',generarComentarios);
-  contenedor.append(scroll,boton);
-  if(ignoradas)aviso.textContent=`Se omitieron ${ignoradas} línea(s) con formato inválido.`;
+  if(!validas){marcar('No hay líneas válidas. Usa: teléfono nuevoSIM, separados por un espacio.','error');return}
+  const tabla=document.createElement('table');const thead=document.createElement('thead');const tr=document.createElement('tr');
+  ['Teléfono','Nuevo SIM','SIM anterior'].forEach(titulo=>{const th=document.createElement('th');th.textContent=titulo;tr.append(th)});
+  thead.append(tr);tabla.append(thead,cuerpo);
+  const wrap=document.createElement('div');wrap.className='table-wrap';wrap.append(tabla);
+  const acciones=document.createElement('div');acciones.className='sim-actions';const generar=document.createElement('button');generar.type='button';generar.className='sim-button secondary';generar.textContent='📝 Generar comentarios';generar.addEventListener('click',generarComentarios);acciones.append(generar);
+  contenedor.append(wrap,acciones);
+  marcar(`${validas} registro(s) cargado(s).${omitidas?` ${omitidas} línea(s) omitida(s) por formato inválido.`:''}`,omitidas?'warning':'');
 }
 function generarComentarios(){
-  const resultado=[];
+  const comentarios=[];let invalidos=0;
   contenedor.querySelectorAll('tbody tr').forEach(fila=>{
-    const telefono=fila.cells[0].textContent;
-    const nuevoSim=fila.cells[1].textContent;
-    const anterior=fila.querySelector('.simAnterior').value.trim();
+    const telefono=fila.cells[0].textContent,nuevoSim=fila.cells[1].textContent,anterior=fila.querySelector('.simAnterior').value.trim();
     if(!anterior)return;
-    if(!/^\d+$/.test(anterior)){aviso.textContent=`Revisa el SIM anterior del teléfono ${telefono}: solo se admiten dígitos.`;return}
-    resultado.push(`Se realiza reemplazo de SIM al número ${telefono} con nuevo SIM ${nuevoSim} y se retira anterior SIM ${anterior}`);
+    if(!/^\d+$/.test(anterior)){invalidos++;return}
+    comentarios.push(`Se realiza reemplazo de SIM al número ${telefono} con nuevo SIM ${nuevoSim} y se retira anterior SIM ${anterior}`);
   });
-  comentarios.value=resultado.join('\n');
-  if(!resultado.length&&!aviso.textContent)aviso.textContent='Ingresa al menos un SIM anterior válido.';
+  resultado.value=comentarios.join('\n');
+  if(invalidos)marcar(`${invalidos} SIM anterior(es) inválido(s) omitido(s). Revisa los valores.`, 'warning');
+  else if(!comentarios.length)marcar('Completa al menos un SIM anterior para generar comentarios.','warning');
+  else marcar(`${comentarios.length} comentario(s) generado(s) correctamente.`);
 }
-document.getElementById('generarTablaBtn').addEventListener('click',generarTabla);
+$('generarTablaBtn').addEventListener('click',generarTabla);
+$('copiarComentariosBtn').addEventListener('click',()=>copiar(resultado.value));
+$('limpiarBtn').addEventListener('click',()=>{if((datos.value||resultado.value)&&!confirm('¿Limpiar los datos ingresados y la tabla?'))return;datos.value='';resultado.value='';contenedor.replaceChildren();marcar('Formulario limpio.');datos.focus()});
+})();
 </script>
 </body>
 </html>
- 
