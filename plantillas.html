@@ -4,483 +4,144 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gestor de Plantillas QF</title>
-  <link rel="stylesheet" href="sidebar.css">
-  <script src="sidebar.js" defer></script>
+<link rel="stylesheet" href="sidebar.css">
+<script src="sidebar.js" defer></script>
 <style>
-body{
-    font-family: Arial, sans-serif;
-    margin:0;
-    background:#f5f5f5;
-}
-
-header{
-    background:#003366;
-    color:white;
-    padding:15px;
-    text-align:center;
-}
-
-.container{
-    max-width:1200px;
-    margin:auto;
-    padding:20px;
-}
-
-.card{
-    background:white;
-    padding:20px;
-    border-radius:10px;
-    box-shadow:0 0 10px rgba(0,0,0,.1);
-}
-
-select,input,textarea,button{
-    width:100%;
-    margin-top:8px;
-    margin-bottom:12px;
-    padding:10px;
-    border:1px solid #ccc;
-    border-radius:5px;
-    box-sizing:border-box;
-}
-
-textarea{
-    min-height:100px;
-}
-
-button{
-    cursor:pointer;
-    background:#003366;
-    color:white;
-    border:none;
-}
-
-button:hover{
-    background:#0056b3;
-}
-
-.historial-item{
-    border:1px solid #ddd;
-    padding:10px;
-    margin-bottom:10px;
-    border-radius:5px;
-}
-
-.historial-item button{
-    margin-top:5px;
-}
-
-.actions{
-    display:flex;
-    gap:5px;
-}
-
-.actions button{
-    flex:1;
-}
-
-.dark-mode{
-    background:#121212;
-    color:#ffffff;
-}
-
-.dark-mode .card{
-    background:#1e1e1e;
-    color:white;
-}
-
-.dark-mode input,
-.dark-mode textarea,
-.dark-mode select{
-    background:#2b2b2b;
-    color:white;
-    border:1px solid #555;
-}
-
-.dark-mode button{
-    background:#0d6efd;
-}
-
-.oculto{
-    display:none;
-}
+body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5;color:#202936}
+header{background:#003366;color:#fff;padding:15px;text-align:center}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,.1);margin-bottom:18px}
+select,input,textarea,button{width:100%;margin-top:8px;margin-bottom:12px;padding:10px;border:1px solid #ccc;border-radius:5px;box-sizing:border-box;font:inherit}
+textarea{min-height:100px;resize:vertical}
+button{cursor:pointer;background:#003366;color:#fff;border:none}
+button:hover{background:#0056b3}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+label{display:block;margin-top:8px;font-weight:600}
+.historial-item{border:1px solid #ddd;padding:10px;margin-bottom:10px;border-radius:5px}
+.actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.actions button,.toolbar button{flex:1;min-width:120px}
+.dark-mode{background:#121212;color:#fff}
+.dark-mode .card{background:#1e1e1e;color:#fff}
+.dark-mode input,.dark-mode textarea,.dark-mode select{background:#2b2b2b;color:#fff;border-color:#555}
+.dark-mode button{background:#0d6efd}
+.oculto{display:none}
+@media(max-width:600px){.container{padding:12px}.card{padding:16px}.actions button,.toolbar button{min-width:100%}}
 </style>
 </head>
 <body>
-
-<header>
-<h2>Gestor de Plantillas QF</h2>
-</header>
-
-<div class="container">
-
-<div class="card">
-
-<label>Seleccionar Plantilla</label>
-<select id="plantillaSelector">
-    <option value="llamada">Llamada Normal</option>
-    <option value="ticket">Ticket</option>
-    <option value="cierre">Cierre Service Manager</option>
-</select>
-
-<div style="display:flex;gap:10px;margin-top:10px;">
-    <button type="button" onclick="copiarPlantilla()">
-        📋 Copiar Plantilla
-    </button>
-
-    <button type="button" onclick="toggleDarkMode()">
-        🌙 Modo Oscuro
-    </button>
-
-    <button type="button" onclick="toggleHistorial()">
-        📂 Ocultar Historial
-    </button>
-</div>
-
-<form id="formulario"></form>
-
-<button onclick="guardarPlantilla()">
-Guardar en Historial
-</button>
-
-</div>
-
-<div class="card oculto" id="panelHistorial">
-<h3>Historial</h3>
-<div id="historial"></div>
-</div>
-
-</div>
-
+<header><h2>Gestor de Plantillas QF</h2></header>
+<main class="container">
+  <section class="card">
+    <label for="plantillaSelector">Seleccionar Plantilla</label>
+    <select id="plantillaSelector">
+      <option value="llamada">Llamada Normal</option>
+      <option value="ticket">Ticket</option>
+      <option value="cierre">Cierre Service Manager</option>
+    </select>
+    <div class="toolbar">
+      <button type="button" id="copiarBtn">📋 Copiar Plantilla</button>
+      <button type="button" id="modoBtn">🌙 Modo Oscuro</button>
+      <button type="button" id="historialBtn" aria-expanded="false" aria-controls="panelHistorial">📂 Mostrar Historial</button>
+    </div>
+    <form id="formulario" autocomplete="off"></form>
+    <button type="button" id="guardarBtn">Guardar en Historial</button>
+  </section>
+  <section class="card oculto" id="panelHistorial">
+    <h3>Historial</h3><div id="historial"></div>
+  </section>
+</main>
 <script>
-
+'use strict';
 const plantillas = {
-
-llamada: [
-["qf","QF","Ej. QF-123456"],
-["nombre","Nombre de quien llama","Nombre completo"],
-["numero","Número del que llama","Número telefónico"],
-["nd","ND que reporta","ND reportado"],
-["empresa","Nombre de la empresa","Empresa"],
-["celular","Celular de contacto","Celular"],
-["id","ID (NCLI)","NCLI"],
-["correo","Correo","correo@empresa.com"],
-["comentario","Comentario","Detalle del caso",true]
-],
-
-ticket: [
-["ticket","Id Ticket","Número de ticket"],
-["asunto","Asunto","Asunto del ticket"],
-["usuario","Usuario","Usuario"],
-["qf","QF","Ej. QF-123456"],
-["medio","Medio de contacto","Ticketera 360"],
-["empresa","Nombre de empresa","Empresa"],
-["solicita","Nombre de quien solicita","Nombre"],
-["correo","Correo","correo@empresa.com"],
-["nd","ND del inconveniente","ND"],
-["contactos","Contactos","Información de contacto"],
-["solicitud","Solicita","Descripción"],
-["comentario","Comentario","Detalle",true]
-],
-
-cierre: [
-["nombre","Nombre de quien llama","Nombre"],
-["nd","ND que reporta","ND"],
-["empresa","Nombre de la empresa","Empresa"],
-["sd","SD","SD"],
-["f","F","F"],
-["celular","Celular de contacto","Número"],
-["correo","Correo","correo@empresa.com"],
-["comentario","Comentario","Detalle",true],
-["qf","QF","Número QF"]
-]
-
+  llamada:[['qf','QF','Ej. 123456'],['nombre','Nombre de quien llama','Nombre completo'],['numero','Número del que llama','Número telefónico'],['nd','ND que reporta','ND reportado'],['empresa','Nombre de la empresa','Empresa'],['celular','Celular de contacto','Celular'],['id','ID (NCLI)','NCLI'],['correo','Correo','correo@empresa.com'],['comentario','Comentario','Detalle del caso',true]],
+  ticket:[['ticket','Id Ticket','Número de ticket'],['asunto','Asunto','Asunto del ticket'],['usuario','Usuario','Usuario'],['qf','QF','Ej. 123456'],['medio','Medio de contacto','Ticketera 360'],['empresa','Nombre de empresa','Empresa'],['solicita','Nombre de quien solicita','Nombre'],['correo','Correo','correo@empresa.com'],['nd','ND del inconveniente','ND'],['contactos','Contactos','Información de contacto'],['solicitud','Solicita','Descripción'],['comentario','Comentario','Detalle',true]],
+  cierre:[['nombre','Nombre de quien llama','Nombre'],['nd','ND que reporta','ND'],['empresa','Nombre de la empresa','Empresa'],['sd','SD','SD'],['f','F','F'],['celular','Celular de contacto','Número'],['correo','Correo','correo@empresa.com'],['comentario','Comentario','Detalle',true],['qf','QF','Número QF']]
 };
-
-let datosTemporales = {
-llamada:{},
-ticket:{},
-cierre:{}
-};
-
-const form = document.getElementById("formulario");
-const selector = document.getElementById("plantillaSelector");
-
-function guardarTemporal(){
-
-const actual = selector.value;
-
-const inputs = form.querySelectorAll("input, textarea");
-
-datosTemporales[actual]={};
-
-inputs.forEach(i=>{
-datosTemporales[actual][i.name]=i.value;
-});
-
+const HISTORY_KEY='historialPlantillas';
+const datosTemporales={llamada:{},ticket:{},cierre:{}};
+const form=document.getElementById('formulario');
+const selector=document.getElementById('plantillaSelector');
+let plantillaActual=selector.value;
+function leerHistorial(){try{const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(data)?data:[]}catch{return []}}
+function persistirHistorial(items){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items));return true}catch{alert('No se pudo guardar el historial en este navegador.');return false}}
+function guardarTemporal(tipo=plantillaActual){
+  const datos={};form.querySelectorAll('input,textarea').forEach(input=>{datos[input.name]=input.value});
+  datosTemporales[tipo]=datos;
 }
-
+function actualizarVistaCierre(){
+  const vista=document.getElementById('textoCierre');
+  if(vista){const qf=form.elements.namedItem('qf')?.value||'';vista.textContent=`SE PROCEDE CON CIERRE DE TICKET POR PÉRDIDA DE FLUJO QF-${qf}`}
+}
 function cargarFormulario(tipo){
-
-form.innerHTML="";
-
-plantillas[tipo].forEach(campo=>{
-
-const label = document.createElement("label");
-label.textContent = campo[1];
-
-let input;
-
-if(campo[3]){
-input = document.createElement("textarea");
-}else{
-input = document.createElement("input");
+  form.replaceChildren();
+  for(const [nombre,etiqueta,placeholder,esTexto] of plantillas[tipo]){
+    const label=document.createElement('label');label.textContent=etiqueta;
+    const input=document.createElement(esTexto?'textarea':'input');
+    input.name=nombre;input.id=`campo-${nombre}`;input.placeholder=placeholder;
+    if(!esTexto)input.type='text';
+    input.value=datosTemporales[tipo][nombre]??'';
+    label.htmlFor=input.id;
+    input.addEventListener('input',()=>{guardarTemporal(tipo);if(tipo==='cierre')actualizarVistaCierre()});
+    form.append(label,input);
+  }
+  if(tipo==='cierre'){
+    const vista=document.createElement('p');const strong=document.createElement('strong');
+    strong.id='textoCierre';vista.append(strong);form.append(vista);actualizarVistaCierre();
+  }
 }
-
-input.name = campo[0];
-input.placeholder = campo[2];
-
-if(datosTemporales[tipo][campo[0]]){
-input.value = datosTemporales[tipo][campo[0]];
-}
-
-input.addEventListener("input",guardarTemporal);
-
-form.appendChild(label);
-form.appendChild(input);
-
+selector.addEventListener('change',()=>{
+  // Guardamos el formulario que está visible ANTES de cambiar de tipo.
+  guardarTemporal(plantillaActual);
+  plantillaActual=selector.value;
+  cargarFormulario(plantillaActual);
 });
-
-if(tipo==="cierre"){
-
-const texto=document.createElement("p");
-
-texto.innerHTML=
-`<strong>
-SE PROCEDE CON CIERRE DE TICKET POR PÉRDIDA DE FLUJO QF-${datosTemporales.cierre.qf || ""}
-</strong>`;
-
-form.appendChild(texto);
-
-}
-}
-
-selector.addEventListener("change",()=>{
-
-guardarTemporal();
-cargarFormulario(selector.value);
-
-});
-
-cargarFormulario("llamada");
-
 function guardarPlantilla(){
-
-guardarTemporal();
-
-const tipo = selector.value;
-
-const historial =
-JSON.parse(localStorage.getItem("historialPlantillas")) || [];
-
-historial.unshift({
-id: Date.now(),
-tipo: tipo,
-datos: {...datosTemporales[tipo]},
-fecha: new Date().toLocaleString()
-});
-
-localStorage.setItem(
-"historialPlantillas",
-JSON.stringify(historial)
-);
-
-mostrarHistorial();
-
-alert("Plantilla guardada");
+  guardarTemporal();
+  const historial=leerHistorial();
+  historial.unshift({id:crypto.randomUUID?.()||`${Date.now()}-${Math.random()}`,tipo:plantillaActual,datos:{...datosTemporales[plantillaActual]},fecha:new Date().toLocaleString('es-SV')});
+  if(persistirHistorial(historial)){mostrarHistorial();alert('Plantilla guardada')}
 }
-
 function mostrarHistorial(){
-
-const contenedor =
-document.getElementById("historial");
-
-const historial =
-JSON.parse(localStorage.getItem("historialPlantillas")) || [];
-
-contenedor.innerHTML="";
-
-historial.forEach(item=>{
-
-const div=document.createElement("div");
-div.className="historial-item";
-
-div.innerHTML=`
-<b>${item.tipo.toUpperCase()}</b><br>
-${item.fecha}
-`;
-
-const acciones=document.createElement("div");
-acciones.className="actions";
-
-const cargar=document.createElement("button");
-cargar.textContent="Cargar";
-
-cargar.onclick=()=>{
-
-datosTemporales[item.tipo] =
-{...item.datos};
-
-selector.value=item.tipo;
-
-cargarFormulario(item.tipo);
-
-};
-
-const duplicar=document.createElement("button");
-duplicar.textContent="Duplicar";
-
-duplicar.onclick=()=>{
-
-const historialActual =
-JSON.parse(localStorage.getItem("historialPlantillas")) || [];
-
-historialActual.unshift({
-id:Date.now(),
-tipo:item.tipo,
-datos:{...item.datos},
-fecha:new Date().toLocaleString()
-});
-
-localStorage.setItem(
-"historialPlantillas",
-JSON.stringify(historialActual)
-);
-
-mostrarHistorial();
-
-};
-
-const eliminar=document.createElement("button");
-eliminar.textContent="Eliminar";
-
-eliminar.onclick=()=>{
-
-const nuevo =
-historial.filter(x=>x.id!==item.id);
-
-localStorage.setItem(
-"historialPlantillas",
-JSON.stringify(nuevo)
-);
-
-mostrarHistorial();
-
-};
-
-acciones.appendChild(cargar);
-acciones.appendChild(duplicar);
-acciones.appendChild(eliminar);
-
-div.appendChild(acciones);
-
-contenedor.appendChild(div);
-
-});
-
-}
-
-mostrarHistorial();
-
-function copiarPlantilla(){
-
-    guardarTemporal();
-
-    const tipo = selector.value;
-    const datos = datosTemporales[tipo];
-
-    let texto = "";
-
-    if(tipo==="llamada"){
-
-        texto =
-`QF-${datos.qf || ""}
-
-NOMBRE DE QUIEN LLAMA: ${datos.nombre || ""}
-NÚMERO DEL QUE LLAMA: ${datos.numero || ""}
-ND QUE REPORTA: ${datos.nd || ""}
-NOMBRE DE LA EMPRESA: ${datos.empresa || ""}
-CELULAR DE CONTACTO: ${datos.celular || ""}
-ID (NCLI): ${datos.id || ""}
-CORREO: ${datos.correo || ""}
-COMENTARIO: ${datos.comentario || ""}`;
-
-    }
-
-    else if(tipo==="ticket"){
-
-        texto =
-`Id Ticket: ${datos.ticket || ""}
-Asunto: ${datos.asunto || ""}
-Usuario: ${datos.usuario || ""}
-
-QF-${datos.qf || ""}
-
-Medio de contacto: Ticketera 360
-Nombre de empresa: ${datos.empresa || ""}
-Nombre de quien solicita: ${datos.solicita || ""}
-Correo: ${datos.correo || ""}
-ND del inconveniente: ${datos.nd || ""}
-Contactos: ${datos.contactos || ""}
-Solicita: ${datos.solicitud || ""}
-
-Comentario:
-${datos.comentario || ""}`;
-    }
-
-else if(tipo==="cierre"){
-
-texto =
-`NOMBRE DE QUIEN LLAMA: ${datos.nombre || ""}
-ND QUE REPORTA: ${datos.nd || ""}
-NOMBRE DE LA EMPRESA: ${datos.empresa || ""}
-SD: ${datos.sd || ""}
-F: ${datos.f || ""}
-CELULAR DE CONTACTO: ${datos.celular || ""}
-CORREO: ${datos.correo || ""}
-COMENTARIO: ${datos.comentario || ""}
-
-SE PROCEDE CON CIERRE DE TICKET POR PÉRDIDA DE FLUJO QF-${datos.qf || ""}`;
-
-}
-
-    navigator.clipboard.writeText(texto);
-
-    alert("Plantilla copiada al portapapeles");
-}
-
-function toggleDarkMode(){
-
-    document.body.classList.toggle("dark-mode");
-
-    localStorage.setItem(
-        "darkMode",
-        document.body.classList.contains("dark-mode")
+  const contenedor=document.getElementById('historial');contenedor.replaceChildren();
+  const historial=leerHistorial();
+  if(!historial.length){const p=document.createElement('p');p.textContent='Sin registros guardados.';contenedor.append(p);return}
+  historial.forEach(item=>{
+    if(!plantillas[item.tipo]||!item.datos||typeof item.datos!=='object')return;
+    const div=document.createElement('div');div.className='historial-item';
+    const encabezado=document.createElement('strong');encabezado.textContent=item.tipo.toUpperCase();
+    const fecha=document.createElement('div');fecha.textContent=String(item.fecha||'');
+    const acciones=document.createElement('div');acciones.className='actions';
+    const boton=(texto,accion)=>{const b=document.createElement('button');b.type='button';b.textContent=texto;b.addEventListener('click',accion);return b};
+    acciones.append(
+      boton('Cargar',()=>{guardarTemporal(plantillaActual);datosTemporales[item.tipo]={...item.datos};plantillaActual=item.tipo;selector.value=item.tipo;cargarFormulario(item.tipo)}),
+      boton('Duplicar',()=>{const actual=leerHistorial();actual.unshift({id:crypto.randomUUID?.()||`${Date.now()}-${Math.random()}`,tipo:item.tipo,datos:{...item.datos},fecha:new Date().toLocaleString('es-SV')});if(persistirHistorial(actual))mostrarHistorial()}),
+      boton('Eliminar',()=>{if(confirm('¿Eliminar este registro del historial?')&&persistirHistorial(leerHistorial().filter(x=>x.id!==item.id)))mostrarHistorial()})
     );
+    div.append(encabezado,fecha,acciones);contenedor.append(div);
+  });
 }
-
-if(localStorage.getItem("darkMode")==="true"){
-    document.body.classList.add("dark-mode");
+function obtenerTexto(){
+  guardarTemporal();const d=datosTemporales[plantillaActual],v=campo=>d[campo]||'';
+  if(plantillaActual==='llamada')return `QF-${v('qf')}\n\nNOMBRE DE QUIEN LLAMA: ${v('nombre')}\nNÚMERO DEL QUE LLAMA: ${v('numero')}\nND QUE REPORTA: ${v('nd')}\nNOMBRE DE LA EMPRESA: ${v('empresa')}\nCELULAR DE CONTACTO: ${v('celular')}\nID (NCLI): ${v('id')}\nCORREO: ${v('correo')}\nCOMENTARIO: ${v('comentario')}`;
+  if(plantillaActual==='ticket')return `Id Ticket: ${v('ticket')}\nAsunto: ${v('asunto')}\nUsuario: ${v('usuario')}\n\nQF-${v('qf')}\n\nMedio de contacto: Ticketera 360\nNombre de empresa: ${v('empresa')}\nNombre de quien solicita: ${v('solicita')}\nCorreo: ${v('correo')}\nND del inconveniente: ${v('nd')}\nContactos: ${v('contactos')}\nSolicita: ${v('solicitud')}\n\nComentario:\n${v('comentario')}`;
+  return `NOMBRE DE QUIEN LLAMA: ${v('nombre')}\nND QUE REPORTA: ${v('nd')}\nNOMBRE DE LA EMPRESA: ${v('empresa')}\nSD: ${v('sd')}\nF: ${v('f')}\nCELULAR DE CONTACTO: ${v('celular')}\nCORREO: ${v('correo')}\nCOMENTARIO: ${v('comentario')}\n\nSE PROCEDE CON CIERRE DE TICKET POR PÉRDIDA DE FLUJO QF-${v('qf')}`;
 }
-
-function toggleHistorial(){
-
-    const panel =
-    document.getElementById("panelHistorial");
-
-    panel.classList.toggle("oculto");
-
+async function copiarPlantilla(){
+  const texto=obtenerTexto();
+  try{
+    if(navigator.clipboard?.writeText&&window.isSecureContext)await navigator.clipboard.writeText(texto);
+    else{const area=document.createElement('textarea');area.value=texto;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Copiado no disponible')}
+    alert('Plantilla copiada al portapapeles');
+  }catch{alert('No se pudo copiar. Revisa los permisos del navegador.')}
 }
+function toggleDarkMode(){document.body.classList.toggle('dark-mode');try{localStorage.setItem('darkMode',String(document.body.classList.contains('dark-mode')))}catch{}}
+function toggleHistorial(){const panel=document.getElementById('panelHistorial');panel.classList.toggle('oculto');const visible=!panel.classList.contains('oculto');document.getElementById('historialBtn').textContent=visible?'📂 Ocultar Historial':'📂 Mostrar Historial';document.getElementById('historialBtn').setAttribute('aria-expanded',String(visible))}
+document.getElementById('guardarBtn').addEventListener('click',guardarPlantilla);
+document.getElementById('copiarBtn').addEventListener('click',copiarPlantilla);
+document.getElementById('modoBtn').addEventListener('click',toggleDarkMode);
+document.getElementById('historialBtn').addEventListener('click',toggleHistorial);
+try{if(localStorage.getItem('darkMode')==='true')document.body.classList.add('dark-mode')}catch{}
+cargarFormulario(plantillaActual);mostrarHistorial();
 </script>
-
 </body>
 </html>
