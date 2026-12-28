@@ -3,164 +3,86 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reemplazos de Sim</title>
-  <link rel="stylesheet" href="sidebar.css">
-  <script src="sidebar.js" defer></script>
+<title>Reemplazos de SIM</title>
+<link rel="stylesheet" href="sidebar.css">
+<script src="sidebar.js" defer></script>
 <style>
-
-body{
-    font-family: Arial, sans-serif;
-    margin:20px;
-    background:#f5f5f5;
-}
-
-h2{
-    color:#333;
-}
-
-textarea{
-    width:100%;
-    padding:10px;
-    box-sizing:border-box;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:20px;
-    background:white;
-}
-
-th,td{
-    border:1px solid #ccc;
-    padding:8px;
-}
-
-th{
-    background:#0078d7;
-    color:white;
-}
-
-input{
-    width:100%;
-    padding:6px;
-    box-sizing:border-box;
-}
-
-button{
-    padding:10px 15px;
-    margin-top:10px;
-    margin-right:5px;
-    background:#0078d7;
-    color:white;
-    border:none;
-    border-radius:5px;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#005ea6;
-}
-
-#comentarios{
-    margin-top:20px;
-    height:250px;
-}
+body{font-family:Arial,sans-serif;margin:20px;background:#f5f5f5;color:#333}
+h2{color:#333}
+textarea{width:100%;padding:10px;box-sizing:border-box;font:inherit;border:1px solid #bbb;border-radius:6px}
+.tabla-scroll{max-width:100%;overflow-x:auto;margin-top:20px}
+table{width:100%;min-width:540px;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #ccc;padding:8px;text-align:left;overflow-wrap:anywhere}
+th{background:#0078d7;color:#fff}
+td input{width:100%;min-width:145px;padding:6px;box-sizing:border-box}
+button{padding:10px 15px;margin-top:10px;margin-right:5px;background:#0078d7;color:#fff;border:0;border-radius:5px;cursor:pointer}
+button:hover{background:#005ea6}
+button:focus-visible,textarea:focus-visible,td input:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+#comentarios{margin-top:12px;min-height:250px}
+.aviso{color:#9a3412;font-size:14px}
+@media(max-width:600px){h2{font-size:19px}}
 </style>
 </head>
 <body>
+<main>
 <h2>Datos de Teléfono y Nuevo SIM</h2>
 <h2>PVEXT.040</h2>
-
-<textarea id="datos" rows="8" placeholder="Pegue aquí los datos:
-50376034123 895030122508071368
-50360629847 895030122508071369"></textarea>
-
-<br>
-<button onclick="generarTabla()">Generar Tabla</button>
-
+<label for="datos">Pega un teléfono y un nuevo SIM por línea:</label>
+<textarea id="datos" rows="8" placeholder="50376034123 895030122508071368&#10;50360629847 895030122508071369"></textarea>
+<br><button type="button" id="generarTablaBtn">Generar Tabla</button>
+<p id="aviso" class="aviso" role="status" aria-live="polite"></p>
 <div id="contenedorTabla"></div>
-
+<label for="comentarios">Comentarios generados:</label>
 <textarea id="comentarios" readonly placeholder="Aquí aparecerán los comentarios generados"></textarea>
-
+</main>
 <script>
-
-function generarTabla() {
-
-    const texto = document.getElementById("datos").value.trim();
-
-    if(!texto){
-        alert("Ingrese información en el área de texto.");
-        return;
-    }
-
-    const lineas = texto.split("\n");
-
-    let html = `
-    <table>
-        <thead>
-            <tr>
-                <th>Teléfono</th>
-                <th>Nuevo SIM</th>
-                <th>SIM Anterior</th>
-            </tr>
-        </thead>
-        <tbody>
-    `;
-
-    lineas.forEach(linea => {
-
-        const partes = linea.trim().split(/\s+/);
-
-        if(partes.length >= 2){
-
-            html += `
-            <tr>
-                <td>${partes[0]}</td>
-                <td>${partes[1]}</td>
-                <td>
-                    <input type="text" class="simAnterior">
-                </td>
-            </tr>
-            `;
-        }
-    });
-
-    html += `
-        </tbody>
-    </table>
-
-    <button onclick="generarComentarios()">
-        Generar Comentarios
-    </button>
-    `;
-
-    document.getElementById("contenedorTabla").innerHTML = html;
+'use strict';
+const datos=document.getElementById('datos');
+const contenedor=document.getElementById('contenedorTabla');
+const comentarios=document.getElementById('comentarios');
+const aviso=document.getElementById('aviso');
+function generarTabla(){
+  const texto=datos.value.trim();
+  contenedor.replaceChildren();comentarios.value='';aviso.textContent='';
+  if(!texto){alert('Ingrese información en el área de texto.');datos.focus();return}
+  const tabla=document.createElement('table');
+  const encabezado=document.createElement('thead');
+  const filaEncabezado=document.createElement('tr');
+  ['Teléfono','Nuevo SIM','SIM Anterior'].forEach(titulo=>{const th=document.createElement('th');th.textContent=titulo;filaEncabezado.append(th)});
+  encabezado.append(filaEncabezado);
+  const cuerpo=document.createElement('tbody');
+  let validas=0,ignoradas=0;
+  texto.split(/\r?\n/).forEach(linea=>{
+    if(!linea.trim())return;
+    const partes=linea.trim().split(/\s+/);
+    // Acepta identificadores numéricos para evitar que se inserte texto o HTML en la tabla.
+    if(partes.length!==2||!/^\d+$/.test(partes[0])||!/^\d+$/.test(partes[1])){ignoradas++;return}
+    const fila=document.createElement('tr');
+    for(const valor of partes){const td=document.createElement('td');td.textContent=valor;fila.append(td)}
+    const celdaAnterior=document.createElement('td');const input=document.createElement('input');input.type='text';input.className='simAnterior';input.inputMode='numeric';input.pattern='[0-9]*';input.setAttribute('aria-label',`SIM anterior del teléfono ${partes[0]}`);celdaAnterior.append(input);fila.append(celdaAnterior);cuerpo.append(fila);validas++;
+  });
+  if(!validas){aviso.textContent='No hay líneas válidas. Usa: teléfono nuevoSIM, separados por un espacio.';return}
+  tabla.append(encabezado,cuerpo);
+  const scroll=document.createElement('div');scroll.className='tabla-scroll';scroll.append(tabla);
+  const boton=document.createElement('button');boton.type='button';boton.textContent='Generar Comentarios';boton.addEventListener('click',generarComentarios);
+  contenedor.append(scroll,boton);
+  if(ignoradas)aviso.textContent=`Se omitieron ${ignoradas} línea(s) con formato inválido.`;
 }
-
 function generarComentarios(){
-
-    const filas = document.querySelectorAll("tbody tr");
-
-    let resultado = [];
-
-    filas.forEach(fila => {
-
-        const telefono = fila.cells[0].innerText;
-        const nuevoSim = fila.cells[1].innerText;
-        const simAnterior = fila.querySelector(".simAnterior").value.trim();
-
-        if(simAnterior !== ""){
-            resultado.push(
-                `Se realiza reemplazo de SIM al número ${telefono} con nuevo SIM ${nuevoSim} y se retira anterior SIM ${simAnterior}`
-            );
-        }
-    });
-
-    document.getElementById("comentarios").value = resultado.join("\n");
+  const resultado=[];
+  contenedor.querySelectorAll('tbody tr').forEach(fila=>{
+    const telefono=fila.cells[0].textContent;
+    const nuevoSim=fila.cells[1].textContent;
+    const anterior=fila.querySelector('.simAnterior').value.trim();
+    if(!anterior)return;
+    if(!/^\d+$/.test(anterior)){aviso.textContent=`Revisa el SIM anterior del teléfono ${telefono}: solo se admiten dígitos.`;return}
+    resultado.push(`Se realiza reemplazo de SIM al número ${telefono} con nuevo SIM ${nuevoSim} y se retira anterior SIM ${anterior}`);
+  });
+  comentarios.value=resultado.join('\n');
+  if(!resultado.length&&!aviso.textContent)aviso.textContent='Ingresa al menos un SIM anterior válido.';
 }
-
+document.getElementById('generarTablaBtn').addEventListener('click',generarTabla);
 </script>
-
 </body>
 </html>
+ 
